@@ -1,0 +1,8 @@
+# raw and derived data
+*.csv
+eda_out/
+# the saved AI answers are committed so results can be checked without API calls
+!results/*.csv
+.DS_Store
+__pycache__/
+.env
