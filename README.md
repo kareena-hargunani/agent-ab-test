@@ -1,5 +1,7 @@
 # Bad-Prior Alarm for AI-Informed A/B Tests
 
+[![tests](https://github.com/kareena-hargunani/agent-ab-test/actions/workflows/tests.yml/badge.svg)](https://github.com/kareena-hargunani/agent-ab-test/actions/workflows/tests.yml)
+
 A simulation study of using AI predictions as the starting belief in an A/B test, and of how to tell when that AI is less accurate than assumed.
 
 ## Motivation
@@ -317,6 +319,7 @@ They address different problems. Partial trust reduces the harm in each test bef
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-dev.txt   # only to run the tests
 ```
 
 Download `upworthy-archive-exploratory-packages-03.12.2020.csv` from the [Upworthy Research Archive](https://osf.io/jd64p/) into the project folder. The archive is described in Matias et al. (2021), [*Scientific Data*](https://www.nature.com/articles/s41597-021-00934-7).
@@ -347,11 +350,28 @@ python3 pilot.py --score-only --set confirm --confirm-holdout --prompt forecast 
 # List the worst and best calls on the held-out tests
 python3 examples.py
 
+# Run the tests (no data file needed)
+pytest
+
 # Run a prompt on the 200 development tests (see PILOT_PLAN.md)
 python3 pilot.py --set explore --prompt feed --out results
 ```
 
 New model calls need `ANTHROPIC_API_KEY` set in your environment.
+
+## Testing
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The 30 tests run in seconds, need no data file or API key, and run on Python 3.11 and 3.12 through GitHub Actions on every push.
+
+- **Alarm math:** the posterior is checked against numerical integration, alarm times against hand-computed cases, the tally's floor at zero, and the false-alarm rate of the alarm line.
+- **README numbers:** the alarm lines (3.22, 5.36, 5.61) and the traffic needed for 80% power (about 8,300 users per headline) are pinned, so the README cannot drift from the code.
+- **Data preparation:** lift and variance formulas, the date holdout and pair construction, on small synthetic CSVs.
+- **Not tested:** how good the model's answers are. CI makes no API calls, and the pilot answers are saved CSVs in `results/`.
 
 ## Project Structure
 
@@ -375,6 +395,10 @@ agent-ab-test/
 ├── examples.py      # Worst and best pilot calls on the held-out tests
 ├── results/         # Saved pilot answers
 ├── eda_out/         # Generated data and output (not committed)
+├── tests/           # Formula checks, alarm behavior, README numbers (run by CI on every push)
+├── pytest.ini
+├── .github/workflows/tests.yml   # CI: compile every script, run the tests
 ├── requirements.txt
+├── requirements-dev.txt          # adds pytest
 └── README.md
 ```
